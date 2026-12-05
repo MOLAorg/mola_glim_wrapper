@@ -26,13 +26,14 @@ imu_sensor_label: "imu"
 imu_pose_in_lidar: "0 0 0 0 0 0"
 baselink2lidar_pose_str: "0 0 0 0 0 0"
 
-# KITTI's HDL-64E scans carry no per-point timestamp field through this reader,
-# so toGlimCloud() always takes the azimuth-based fallback branch, assuming the
-# documented 10 Hz scan rate and that the observation timestamp marks the
-# scan's END. That makes the reported pose timestamp equal to the scan's own
-# recorded/GT-aligned timestamp, so no TIME_OFFSET correction is needed in the
-# harness -- the same position Fast-LIO2 and KISS-ICP are in on this dataset,
-# and unlike DLIO. Verify it on the first run rather than assuming it.
+# KITTI's odometry-benchmark clouds carry no per-point timestamps and are
+# already motion-compensated to the frame timestamp. Every point is therefore
+# taken at the observation time: synthesizing per-point times from the
+# azimuth would make GLIM de-skew the scan a second time and stamp the pose
+# one scan period before the frame timestamp.
+ignore_point_timestamps: true
+
+# Unused while ignore_point_timestamps is set.
 fallback_scan_period: 0.1
 
 blind: 0.0

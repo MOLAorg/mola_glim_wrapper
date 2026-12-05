@@ -238,6 +238,13 @@ rotated by the estimated attitude.
   against 25.6 m. Note kitti-08 is deliberately absent: its published ground
   truth is known-faulty, so it cannot arbitrate anything.
 
+  This table was measured while `glim-kitti.yaml` let the adapter synthesize
+  per-point times for these clouds, which are already motion-compensated. It
+  compares the two settings with each other and has not been repeated. The
+  current file (`ignore_point_timestamps: true`, 1.0 m / k 10) gives
+  kitti-00 4.653 m, kitti-02 6.511 m, kitti-04 0.231 m, kitti-05 1.603 m and
+  kitti-07 0.372 m.
+
 - **Oxford Spires is also best where it ships** (64-ring Hesai QT64,
   observatory-quarter-01): 0.093 m at `ivox_resolution` 0.5 /
   `k_correspondences` 10, against 0.099 m at k 20. Left where it is.
