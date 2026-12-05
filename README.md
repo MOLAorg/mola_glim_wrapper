@@ -217,6 +217,11 @@ rotated by the estimated attitude.
   | 1018_00 | 0.095 m | **0.090 m** |
   | 1018_13 | 0.134 m | **0.080 m** |
 
+  These three rows were measured with the trajectory reported in the LiDAR
+  frame, before `glim-botanic.yaml` stated the LiDAR pose in base_link: they
+  compare the two settings with each other and are not the numbers the
+  current file gives.
+
   It is not only the hard sequence that improves: the two that were already
   good improve as well, which is what makes this a conditioning fix rather
   than a fit to one route. A finer target map alone does not do it -- at 10
@@ -234,11 +239,6 @@ rotated by the estimated attitude.
   | kitti-04 | 0.181 m | **0.161 m** |
   | kitti-05 | **1.790 m** | 2.218 m |
   | kitti-07 | 0.877 m | **0.853 m** |
-
-  These two rows were measured with the trajectory reported in the LiDAR
-  frame, before `glim-botanic.yaml` stated the LiDAR pose in the body frame:
-  they compare the two settings with each other and are not the numbers the
-  current file gives.
 
   Three small wins against two large losses; summed APE is 21.7 m shipped
   against 25.6 m. Note kitti-08 is deliberately absent: its published ground
