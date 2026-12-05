@@ -283,7 +283,7 @@ void GlimOdometry::onLidarObservation(const mrpt::obs::CObservation::ConstPtr & 
   // sweep would otherwise be de-skewed with no IMU data at all.
   {
     auto lck = mrpt::lockHelper(pending_mtx_);
-    pending_scans_.emplace_back(scanEndTime(*pc, ignore_point_timestamps_), o);
+    pending_scans_.emplace_back(scanEndTime(*pc, blind_, ignore_point_timestamps_), o);
   }
   dispatchReadyScans(mrpt::Clock::toDouble(o->timestamp));
 }

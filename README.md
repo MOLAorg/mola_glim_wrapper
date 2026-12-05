@@ -10,7 +10,8 @@ It provides:
   launch YAML.
 - `mola-glim-cli`, an offline, loss-free CLI over the MOLA dataset sources:
   KITTI, rosbag1, rosbag2, MulRan and rawlog.
-- Pipeline YAMLs for Oxford Spires, KITTI, BotanicGarden and Newer College.
+- Pipeline YAMLs for Oxford Spires, KITTI, BotanicGarden, Newer College,
+  Grand Tour, FoMo, Odyssey and VBR.
 
 ## Odometry only, on purpose
 
@@ -233,6 +234,11 @@ rotated by the estimated attitude.
   | kitti-04 | 0.181 m | **0.161 m** |
   | kitti-05 | **1.790 m** | 2.218 m |
   | kitti-07 | 0.877 m | **0.853 m** |
+
+  These two rows were measured with the trajectory reported in the LiDAR
+  frame, before `glim-botanic.yaml` stated the LiDAR pose in the body frame:
+  they compare the two settings with each other and are not the numbers the
+  current file gives.
 
   Three small wins against two large losses; summed APE is 21.7 m shipped
   against 25.6 m. Note kitti-08 is deliberately absent: its published ground
