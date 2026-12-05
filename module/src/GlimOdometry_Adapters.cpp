@@ -26,6 +26,23 @@ using glim_core::LidarPoint;
 using glim_core::LidarPointVector;
 using glim_core::XYZIPointVector;
 
+namespace
+{
+/// Squared range of a point from the sensor.
+double squaredRange(float x, float y, float z)
+{
+  return static_cast<double>(x) * x + static_cast<double>(y) * y + static_cast<double>(z) * z;
+}
+
+/// True for an actual return that GLIM will use: finite coordinates, not the
+/// all-zero placeholder that LiDAR drivers write for a missing return, and not
+/// inside the blind range.
+bool isValidReturn(double r2, double blind2)
+{
+  return std::isfinite(r2) && r2 > 0.0 && r2 >= blind2;
+}
+}  // namespace
+
 /** Converts an incoming LiDAR observation into GLIM points, and computes the
  * scan's absolute [t_beg, t_end] time span.
  *
@@ -34,7 +51,10 @@ using glim_core::XYZIPointVector;
  * on the observation timestamp, start-relative, etc.), it is used directly:
  * each point's `t_offset_sec` is re-normalized against this scan's own
  * min/max, so no assumption about the dataset's time convention is needed.
- * This is what GLIM's deskewing runs on.
+ * This is what GLIM's deskewing runs on. That min/max is taken over the
+ * valid returns only: any other point (a missing return, typically) may carry
+ * a time from outside the sweep. Such a point, if it is passed on at all,
+ * gets its time clamped into the span.
  *
  * Otherwise (no per-point timestamps, e.g. KITTI), the offset is synthesized
  * from each point's azimuth angle assuming constant angular velocity across
@@ -98,20 +118,24 @@ LidarPointVector toGlimCloud(
   }
 
   if (ts && ts->size() == n && n > 0) {
-    float tMin = (*ts)[0];
-    float tMax = (*ts)[0];
+    bool anyValid = false;
+    float tMin = 0.0f;
+    float tMax = 0.0f;
     for (size_t i = 0; i < n; i++) {
-      tMin = std::min(tMin, (*ts)[i]);
-      tMax = std::max(tMax, (*ts)[i]);
+      if (!isValidReturn(squaredRange(xs[i], ys[i], zs[i]), blind2)) {
+        continue;
+      }
+      const float t = (*ts)[i];
+      tMin = anyValid ? std::min(tMin, t) : t;
+      tMax = anyValid ? std::max(tMax, t) : t;
+      anyValid = true;
     }
     t_beg = obsTime + tMin;
     t_end = obsTime + tMax;
 
     size_t k = 0;
     for (size_t i = 0; i < n; i++) {
-      const double r2 = static_cast<double>(xs[i]) * xs[i] + static_cast<double>(ys[i]) * ys[i] +
-                        static_cast<double>(zs[i]) * zs[i];
-      if (r2 < blind2) {
+      if (squaredRange(xs[i], ys[i], zs[i]) < blind2) {
         continue;
       }
       LidarPoint & p = out[k++];
@@ -119,7 +143,7 @@ LidarPointVector toGlimCloud(
       p.y = ys[i];
       p.z = zs[i];
       p.intensity = is && i < is->size() ? (*is)[i] : 0.f;
-      p.t_offset_sec = static_cast<double>((*ts)[i] - tMin);
+      p.t_offset_sec = static_cast<double>(std::clamp((*ts)[i], tMin, tMax) - tMin);
     }
     out.resize(k);
   } else {
@@ -150,7 +174,8 @@ LidarPointVector toGlimCloud(
   return out;
 }
 
-double scanEndTime(const mrpt::obs::CObservationPointCloud & obs, bool ignorePointTimestamps)
+double scanEndTime(
+  const mrpt::obs::CObservationPointCloud & obs, double blind, bool ignorePointTimestamps)
 {
   const double obsTime = mrpt::Clock::toDouble(obs.timestamp);
   if (!obs.pointcloud || ignorePointTimestamps) {
@@ -161,7 +186,20 @@ double scanEndTime(const mrpt::obs::CObservationPointCloud & obs, bool ignorePoi
   if (!ts || ts->empty() || ts->size() != obs.pointcloud->size()) {
     return obsTime;
   }
-  return obsTime + static_cast<double>(*std::max_element(ts->begin(), ts->end()));
+  const auto & xs = obs.pointcloud->getPointsBufferRef_x();
+  const auto & ys = obs.pointcloud->getPointsBufferRef_y();
+  const auto & zs = obs.pointcloud->getPointsBufferRef_z();
+  const double blind2 = blind * blind;
+  bool anyValid = false;
+  float tMax = 0.0f;
+  for (size_t i = 0; i < ts->size(); i++) {
+    if (!isValidReturn(squaredRange(xs[i], ys[i], zs[i]), blind2)) {
+      continue;
+    }
+    tMax = anyValid ? std::max(tMax, (*ts)[i]) : (*ts)[i];
+    anyValid = true;
+  }
+  return obsTime + static_cast<double>(tMax);
 }
 
 glim_core::ImuSample toGlimImu(const mrpt::obs::CObservationIMU & obs)

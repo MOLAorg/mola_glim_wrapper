@@ -154,8 +154,9 @@ install(
 
 # -----------------------------------------------------------------------------
 #  Tests for the wrapper module itself (glim_core has its own, next to its
-#  sources). Only the frame conventions so far: pure pose algebra that needs
-#  no estimator, and getting it wrong is invisible in APE.
+#  sources). The frame conventions: pure pose algebra that needs no
+#  estimator, and getting it wrong is invisible in APE. And the time span of
+#  a converted scan.
 # -----------------------------------------------------------------------------
 if(DETECTED_ROS2 AND BUILD_TESTING AND ament_cmake_gtest_FOUND)
   ament_add_gtest(test_glim_frame_conventions module/test/test_frame_conventions.cpp)
@@ -163,6 +164,13 @@ if(DETECTED_ROS2 AND BUILD_TESTING AND ament_cmake_gtest_FOUND)
   # pulls in its Types.hpp, which needs the Eigen3::Eigen include dirs.
   if(TARGET test_glim_frame_conventions)
     target_link_libraries(test_glim_frame_conventions ${PROJECT_NAME} glim_core)
+  endif()
+
+  # The adapters are private to the module: their header is in its sources.
+  ament_add_gtest(test_glim_adapters module/test/test_adapters.cpp)
+  if(TARGET test_glim_adapters)
+    target_include_directories(test_glim_adapters PRIVATE module/src)
+    target_link_libraries(test_glim_adapters ${PROJECT_NAME} glim_core)
   endif()
 endif()
 

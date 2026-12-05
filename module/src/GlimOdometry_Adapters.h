@@ -32,8 +32,10 @@ glim_core::LidarPointVector toGlimCloud(
 
 /** Absolute time of the last point of a scan, with the same conventions as
  * toGlimCloud(): the observation timestamp plus the largest per-point time
- * offset, or the observation timestamp itself without per-point times. */
-double scanEndTime(const mrpt::obs::CObservationPointCloud & obs, bool ignorePointTimestamps);
+ * offset among the valid returns, or the observation timestamp itself
+ * without per-point times. */
+double scanEndTime(
+  const mrpt::obs::CObservationPointCloud & obs, double blind, bool ignorePointTimestamps);
 
 glim_core::ImuSample toGlimImu(const mrpt::obs::CObservationIMU & obs);
 

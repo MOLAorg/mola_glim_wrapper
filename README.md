@@ -10,7 +10,8 @@ It provides:
   launch YAML.
 - `mola-glim-cli`, an offline, loss-free CLI over the MOLA dataset sources:
   KITTI, rosbag1, rosbag2, MulRan and rawlog.
-- Pipeline YAMLs for Oxford Spires, KITTI, BotanicGarden and Newer College.
+- Pipeline YAMLs for Oxford Spires, KITTI, BotanicGarden, Newer College,
+  Grand Tour, FoMo, Odyssey and VBR.
 
 ## Odometry only, on purpose
 
@@ -215,6 +216,11 @@ rotated by the estimated attitude.
   | 1005_00 | 1.572 m | **0.624 m** |
   | 1018_00 | 0.095 m | **0.090 m** |
   | 1018_13 | 0.134 m | **0.080 m** |
+
+  These three rows were measured with the trajectory reported in the LiDAR
+  frame, before `glim-botanic.yaml` stated the LiDAR pose in base_link: they
+  compare the two settings with each other and are not the numbers the
+  current file gives.
 
   It is not only the hard sequence that improves: the two that were already
   good improve as well, which is what makes this a conditioning fix rather
