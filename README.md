@@ -173,7 +173,9 @@ rotated by the estimated attitude.
   different convention this is a half- or whole-period shift, which an
   aligned APE mostly absorbs and every relative metric does not. Measure it
   per dataset (sweep the applied offset, or check the nearest-tick residual)
-  rather than assuming.
+  rather than assuming. With `ignore_point_timestamps: true` (clouds that are
+  already motion-compensated, as in `glim-kitti.yaml`) a scan has no extent
+  and the pose is stamped with the observation time.
 - **The first few scans produce no pose at all.** The `ROBUST` and `LOOSE`
   initializations bootstrap the initial attitude and velocity from at least
   `initialization_window_size` seconds of scans (`ROBUST` also needs six,
@@ -240,8 +242,9 @@ rotated by the estimated attitude.
 
   This table was measured while `glim-kitti.yaml` let the adapter synthesize
   per-point times for these clouds, which are already motion-compensated. It
-  compares the two settings with each other and has not been repeated. The
-  current file (`ignore_point_timestamps: true`, 1.0 m / k 10) gives
+  compares the two settings with each other in those runs and has not been
+  repeated, so it does not say whether the same holds for the current file.
+  The current file (`ignore_point_timestamps: true`, 1.0 m / k 10) gives
   kitti-00 4.653 m, kitti-02 6.511 m, kitti-04 0.231 m, kitti-05 1.603 m and
   kitti-07 0.372 m.
 

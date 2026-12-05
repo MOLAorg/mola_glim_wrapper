@@ -354,8 +354,9 @@ void GlimOdometry::processLidarScanImpl(const mrpt::obs::CObservation::ConstPtr 
     if (!timestamp_source_logged_.exchange(true)) {
       MRPT_LOG_INFO_STREAM(
         "Per-point scan times: "
-        << (perPointTimes ? "taken from the cloud's own timestamp channel"
-                          : "SYNTHESIZED from azimuth (no timestamp channel in this cloud)")
+        << (ignore_point_timestamps_ ? "ignored, every point at the observation time"
+            : perPointTimes          ? "taken from the cloud's own timestamp channel"
+                            : "SYNTHESIZED from azimuth (no timestamp channel in this cloud)")
         << ", scan span " << (t_end - t_beg) << " s, " << cloud.size() << " points");
     }
 
