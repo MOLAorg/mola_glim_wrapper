@@ -11,8 +11,8 @@ It provides:
 - `mola-glim-cli`, an offline, loss-free CLI over the MOLA dataset sources:
   KITTI, rosbag1, rosbag2, MulRan and rawlog.
 - Pipeline YAMLs for Oxford Spires, KITTI, BotanicGarden (Velodyne and
-  Livox), Newer College, Grand Tour, FoMo, Odyssey, VBR, GEODE (one per
-  device), TIERS and Hilti 2022.
+  Livox), Newer College (2020 and 2021), Grand Tour, FoMo, Odyssey, VBR,
+  GEODE (one per device), TIERS, Hilti 2022, NTU VIRAL and MCD.
 
 ## Odometry only, on purpose
 
@@ -143,6 +143,7 @@ changes nothing.
 |---|---|
 | `imu_pose_in_lidar` | GLIM's `T_lidar_imu`: the IMU frame expressed in the LiDAR frame. Goes in **uninverted** — unlike the Fast-LIO2 wrapper, whose extrinsic is the inverse of this one. |
 | `baselink2lidar_pose_str` | `T_base_lidar`. Identity when the LiDAR is the reference frame. |
+| `lidar_time_offset` | Seconds added to every LiDAR timestamp (default 0), for clouds stamped at another instant than the sweep start their per-point times count from (e.g. at its end, or when published) |
 | `registration_type` | `GICP` (iVox target) or `VGICP` (voxelmap target) |
 | `ivox_resolution`, `ivox_min_dist` | GICP target-map resolution |
 | `vgicp_resolution`, `vgicp_voxelmap_levels` | VGICP target-map resolution |

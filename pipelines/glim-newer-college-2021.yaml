@@ -1,0 +1,78 @@
+# -----------------------------------------------------------------------------
+# GLIM algorithm parameters, for the Newer College Dataset, 2021 collections
+# (Ouster OS0-128 at 10 Hz + Alphasense IMU at 200 Hz, hand-held).
+#
+# Starting point is glim-newer-college.yaml (the 2020 rig) with the
+# extrinsics replaced. No dataset-specific retuning.
+#
+# Only GLIM's odometry stage runs (no sub-mapping / global mapping), so these
+# numbers stay comparable with the other LiDAR-inertial ODOMETRY wrappers.
+# -----------------------------------------------------------------------------
+
+# T_lidar_imu: pose of the Alphasense IMU wrt the LiDAR (os_sensor), GLIM's
+# own `T_lidar_imu` convention, uninverted: os_sensor_to_as_imu from the
+# dataset's os_imu_lidar_transforms.yaml (the same for all three collections),
+# inverted. The IMU is mounted upside down, hence the 180 deg roll. The CI
+# harness exports the same value as NC2021_IMU_POSE_IN_LIDAR.
+imu_pose_in_lidar: ${NC2021_IMU_POSE_IN_LIDAR|0.037 -0.008 -0.026 0 0 180}
+
+# T_base_lidar: identity. base_link is the LiDAR (os_sensor), as in
+# mola_lidar_odometry's newer-college profile for this rig, and the trajectory
+# is reported in that frame.
+baselink2lidar_pose_str: "0 0 0 0 0 0"
+
+lidar_sensor_label: "lidar"
+imu_sensor_label: "imu"
+
+# 10 Hz. Fallback only: the clouds carry a per-point "t" field (nanoseconds
+# from the header stamp, which is the sweep start), so the LiDAR stamps need
+# no time offset.
+fallback_scan_period: 0.1
+
+blind: 0.0
+
+glim_config_path: ${GLIM_CONFIG_PATH|''}
+log_level: ${GLIM_LOG_LEVEL|error}
+
+# --- IMU noise (generic MEMS-grade values, as in the sibling pipelines) ---
+imu_acc_noise:  ${GLIM_ACC_NOISE|0.05}
+imu_gyro_noise: ${GLIM_GYRO_NOISE|0.02}
+imu_int_noise:  ${GLIM_INT_NOISE|0.001}
+imu_bias_noise_acc:  ${GLIM_BIAS_NOISE_ACC|1e-5}
+imu_bias_noise_gyro: ${GLIM_BIAS_NOISE_GYRO|1e-6}
+
+# --- Preprocessing ---
+# The hand-held preset (as glim-newer-college.yaml): 1.0 m minimum range and
+# 100 m far range.
+distance_near_thresh: ${GLIM_NEAR_THRESH|1.0}
+distance_far_thresh:  ${GLIM_FAR_THRESH|100.0}
+use_random_grid_downsampling: ${GLIM_RANDOM_DOWNSAMPLE|true}
+downsample_resolution: ${GLIM_DOWNSAMPLE_RES|1.0}
+downsample_target:     ${GLIM_DOWNSAMPLE_TARGET|10000}
+downsample_rate:       ${GLIM_DOWNSAMPLE_RATE|0.1}
+enable_outlier_removal: false
+k_correspondences:     ${GLIM_K_CORRESPONDENCES|10}
+
+# --- Registration ---
+registration_type: ${GLIM_REGISTRATION|GICP}
+max_iterations:    ${GLIM_MAX_ITERATIONS|8}
+lru_thresh:        100
+target_downsampling_rate: ${GLIM_TARGET_DOWNSAMPLE_RATE|0.1}
+ivox_resolution:   ${GLIM_IVOX_RESOLUTION|0.5}
+ivox_min_dist:     ${GLIM_IVOX_MIN_DIST|0.1}
+vgicp_resolution:  ${GLIM_VGICP_RESOLUTION|0.5}
+vgicp_voxelmap_levels: ${GLIM_VGICP_LEVELS|1}
+vgicp_voxelmap_scaling_factor: 2.0
+
+# --- Estimator ---
+initialization_mode: ${GLIM_INIT_MODE|ROBUST}
+initialization_window_size: ${GLIM_INIT_WINDOW|3.0}
+smoother_lag:        ${GLIM_SMOOTHER_LAG|5.0}
+fix_imu_bias:        false
+validate_imu:        true
+save_imu_rate_trajectory: false
+num_threads:         ${GLIM_NUM_THREADS|4}
+
+# --- Estimated trajectory output ---
+save_trajectory_to_file: ${MOLA_SAVE_TRAJECTORY|false}
+trajectory_output_file: ${MOLA_TUM_TRAJECTORY_OUTPUT|'estimated_trajectory.tum'}
