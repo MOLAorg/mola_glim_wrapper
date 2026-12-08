@@ -10,8 +10,9 @@ It provides:
   launch YAML.
 - `mola-glim-cli`, an offline, loss-free CLI over the MOLA dataset sources:
   KITTI, rosbag1, rosbag2, MulRan and rawlog.
-- Pipeline YAMLs for Oxford Spires, KITTI, BotanicGarden, Newer College,
-  Grand Tour, FoMo, Odyssey and VBR.
+- Pipeline YAMLs for Oxford Spires, KITTI, BotanicGarden (Velodyne and
+  Livox), Newer College, Grand Tour, FoMo, Odyssey, VBR, GEODE (one per
+  device), TIERS and Hilti 2022.
 
 ## Odometry only, on purpose
 

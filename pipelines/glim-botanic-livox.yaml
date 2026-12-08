@@ -1,0 +1,77 @@
+# -----------------------------------------------------------------------------
+# GLIM algorithm parameters, for BotanicGarden, Livox AVIA arm
+# (/livox/lidar + Xsens IMU on /imu/data, ground robot).
+#
+# Starting point is glim-botanic.yaml with the LiDAR extrinsic replaced.
+# No dataset-specific retuning.
+#
+# Only GLIM's odometry stage runs (no sub-mapping / global mapping), so these
+# numbers stay comparable with the other LiDAR-inertial ODOMETRY wrappers.
+# -----------------------------------------------------------------------------
+
+# T_lidar_imu: pose of the IMU wrt the LiDAR, GLIM's own `T_lidar_imu`
+# convention, uninverted: the inverse of T_xsens_livox = T_xsens_vlp16 *
+# T_vlp16_livox from the dataset's calib/extrinsics/calib_chain.yaml (the
+# camera chain gives the same value), as in mola_lidar_odometry's
+# lidar_odometry_from_botanicgarden_livox.yaml.
+imu_pose_in_lidar: "-0.1368427 -0.0017805 0.0088736 0.2377424 0.5048930 0.2966840"
+
+# T_base_lidar: T_xsens_livox itself. base_link is the Xsens IMU, as in the
+# Velodyne arm (glim-botanic.yaml), so both arms report the same body frame.
+baselink2lidar_pose_str: "0.1369218 0.0011730 -0.0076735 -0.235134 -0.506113 -0.294598"
+
+lidar_sensor_label: "lidar"
+imu_sensor_label: "imu"
+
+# 10 Hz. Fallback only: the Livox points carry per-point times (offset_time).
+fallback_scan_period: 0.1
+
+blind: 0.0
+
+glim_config_path: ${GLIM_CONFIG_PATH|''}
+log_level: ${GLIM_LOG_LEVEL|error}
+
+# --- IMU noise (generic MEMS-grade values, as in the sibling pipelines) ---
+imu_acc_noise:  ${GLIM_ACC_NOISE|0.05}
+imu_gyro_noise: ${GLIM_GYRO_NOISE|0.02}
+imu_int_noise:  ${GLIM_INT_NOISE|0.001}
+imu_bias_noise_acc:  ${GLIM_BIAS_NOISE_ACC|1e-5}
+imu_bias_noise_gyro: ${GLIM_BIAS_NOISE_GYRO|1e-6}
+
+# --- Preprocessing ---
+# The BotanicGarden preset, same platform as glim-botanic.yaml: 0.5 m minimum
+# range and 100 m far range.
+distance_near_thresh: ${GLIM_NEAR_THRESH|0.5}
+distance_far_thresh:  ${GLIM_FAR_THRESH|100.0}
+use_random_grid_downsampling: ${GLIM_RANDOM_DOWNSAMPLE|true}
+downsample_resolution: ${GLIM_DOWNSAMPLE_RES|1.0}
+downsample_target:     ${GLIM_DOWNSAMPLE_TARGET|10000}
+downsample_rate:       ${GLIM_DOWNSAMPLE_RATE|0.1}
+enable_outlier_removal: false
+# The BotanicGarden preset (glim-botanic.yaml): 20 neighbors.
+k_correspondences:     ${GLIM_K_CORRESPONDENCES|20}
+
+# --- Registration ---
+registration_type: ${GLIM_REGISTRATION|GICP}
+max_iterations:    ${GLIM_MAX_ITERATIONS|8}
+lru_thresh:        100
+target_downsampling_rate: ${GLIM_TARGET_DOWNSAMPLE_RATE|0.1}
+# The BotanicGarden preset (glim-botanic.yaml): 0.3 m.
+ivox_resolution:   ${GLIM_IVOX_RESOLUTION|0.3}
+ivox_min_dist:     ${GLIM_IVOX_MIN_DIST|0.1}
+vgicp_resolution:  ${GLIM_VGICP_RESOLUTION|0.5}
+vgicp_voxelmap_levels: ${GLIM_VGICP_LEVELS|1}
+vgicp_voxelmap_scaling_factor: 2.0
+
+# --- Estimator ---
+initialization_mode: ${GLIM_INIT_MODE|ROBUST}
+initialization_window_size: ${GLIM_INIT_WINDOW|3.0}
+smoother_lag:        ${GLIM_SMOOTHER_LAG|5.0}
+fix_imu_bias:        false
+validate_imu:        true
+save_imu_rate_trajectory: false
+num_threads:         ${GLIM_NUM_THREADS|4}
+
+# --- Estimated trajectory output ---
+save_trajectory_to_file: ${MOLA_SAVE_TRAJECTORY|false}
+trajectory_output_file: ${MOLA_TUM_TRAJECTORY_OUTPUT|'estimated_trajectory.tum'}
