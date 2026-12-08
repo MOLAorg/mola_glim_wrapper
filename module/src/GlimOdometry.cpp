@@ -143,6 +143,7 @@ void GlimOdometry::initialize_frontend(const Yaml & cfg)
   YAML_LOAD_MEMBER_OPT(fallback_scan_period, double);
   YAML_LOAD_MEMBER_OPT(blind, double);
   YAML_LOAD_MEMBER_OPT(ignore_point_timestamps, bool);
+  YAML_LOAD_MEMBER_OPT(lidar_time_offset, double);
 
   YAML_LOAD_OPT3(core_cfg_, glim_config_path, std::string);
   YAML_LOAD_OPT3(core_cfg_, log_level, std::string);
@@ -228,7 +229,8 @@ void GlimOdometry::initialize_frontend(const Yaml & cfg)
     << lidar_sensor_label << "' imu_sensor_label='" << imu_sensor_label << "' registration='"
     << core_cfg_.registration_type << "' num_threads=" << core_cfg_.num_threads
     << (core_cfg_.num_threads == 1 ? " (deterministic)" : " (NOT deterministic)")
-    << " config_path='" << core_cfg_.glim_config_path << "'");
+    << " config_path='" << core_cfg_.glim_config_path << "'"
+    << " lidar_time_offset=" << lidar_time_offset_);
 
   MRPT_TRY_END
 }
@@ -277,15 +279,20 @@ void GlimOdometry::onLidarObservation(const mrpt::obs::CObservation::ConstPtr & 
   if (!pc) {
     return;
   }
+  // Applied here, once, so that every time taken from the scan below is on
+  // the corrected clock.
+  if (lidar_time_offset_ != 0.0) {
+    pc = withTimeOffset(*pc, lidar_time_offset_);
+  }
 
   // GLIM de-skews a scan with the IMU samples that span it, so it must not
   // see the scan before they arrive: a scan stamped at the start of its
   // sweep would otherwise be de-skewed with no IMU data at all.
   {
     auto lck = mrpt::lockHelper(pending_mtx_);
-    pending_scans_.emplace_back(scanEndTime(*pc, blind_, ignore_point_timestamps_), o);
+    pending_scans_.emplace_back(scanEndTime(*pc, blind_, ignore_point_timestamps_), pc);
   }
-  dispatchReadyScans(mrpt::Clock::toDouble(o->timestamp));
+  dispatchReadyScans(mrpt::Clock::toDouble(pc->timestamp));
 }
 
 void GlimOdometry::dispatchReadyScans(double now)

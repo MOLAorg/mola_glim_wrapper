@@ -18,7 +18,9 @@
 #include <mrpt/maps/CSimplePointsMap.h>
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
+#include <memory>
 
 namespace mola
 {
@@ -200,6 +202,15 @@ double scanEndTime(
     anyValid = true;
   }
   return obsTime + static_cast<double>(tMax);
+}
+
+mrpt::obs::CObservationPointCloud::Ptr withTimeOffset(
+  const mrpt::obs::CObservationPointCloud & obs, double offsetSec)
+{
+  auto out = std::make_shared<mrpt::obs::CObservationPointCloud>(obs);
+  out->timestamp +=
+    std::chrono::duration_cast<mrpt::Clock::duration>(std::chrono::duration<double>(offsetSec));
+  return out;
 }
 
 glim_core::ImuSample toGlimImu(const mrpt::obs::CObservationIMU & obs)

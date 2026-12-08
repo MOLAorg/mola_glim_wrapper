@@ -24,6 +24,7 @@
 
 using mola::scanEndTime;
 using mola::toGlimCloud;
+using mola::withTimeOffset;
 
 namespace
 {
@@ -75,6 +76,23 @@ TEST(GlimAdapters, TimeSpanIsThatOfTheValidReturns)
       EXPECT_LE(p.t_offset_sec, static_cast<double>(kSweep));
     }
   }
+}
+
+TEST(GlimAdapters, TimeOffsetMovesTheScanAndKeepsTheOriginal)
+{
+  const auto obs = makeScan(kStaleTime);
+  // A power of two: exact in both the double and the 100 ns clock.
+  constexpr double kOffset = -0.0625;
+  const auto shifted = withTimeOffset(obs, kOffset);
+
+  double tBeg = 0;
+  double tEnd = 0;
+  toGlimCloud(*shifted, 0.1, tBeg, tEnd);
+  EXPECT_EQ(tBeg, kObsTime + kOffset);
+  EXPECT_EQ(tEnd, kObsTime + kOffset + static_cast<double>(kSweep));
+  EXPECT_EQ(scanEndTime(*shifted, 0.0, false), tEnd);
+  EXPECT_EQ(shifted->pointcloud, obs.pointcloud);
+  EXPECT_EQ(mrpt::Clock::toDouble(obs.timestamp), kObsTime);
 }
 
 TEST(GlimAdapters, PointsInsideTheBlindRangeDoNotSetTheTimeSpan)

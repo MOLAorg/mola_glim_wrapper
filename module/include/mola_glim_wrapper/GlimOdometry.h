@@ -151,6 +151,12 @@ private:
   /// distorts the geometry by the platform's motion.
   bool ignore_point_timestamps_ = false;
 
+  /// Constant correction [s] added to every LiDAR timestamp, for a LiDAR whose
+  /// stamps are consistently late or early against the IMU (e.g. clouds
+  /// stamped at the end of the sweep while their per-point times count from
+  /// its start).
+  double lidar_time_offset_ = 0.0;
+
   /// Near-range cut applied before handing the scan to GLIM, in addition to
   /// GLIM's own `distance_near_thresh`; kept for parity with the other
   /// wrappers' `blind` parameter, and 0 (disabled) by default.

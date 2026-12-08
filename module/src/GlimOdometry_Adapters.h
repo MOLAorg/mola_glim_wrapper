@@ -39,6 +39,14 @@ double scanEndTime(
 
 glim_core::ImuSample toGlimImu(const mrpt::obs::CObservationIMU & obs);
 
+/** A copy of a LiDAR observation with its timestamp moved by `offsetSec`
+ * (to MRPT's clock resolution, 100 ns), for a LiDAR whose stamps are
+ * consistently late or early against the IMU. The per-point times are offsets
+ * from the observation time, so they all move with it. The point cloud is
+ * shared, not copied. */
+mrpt::obs::CObservationPointCloud::Ptr withTimeOffset(
+  const mrpt::obs::CObservationPointCloud & obs, double offsetSec);
+
 mrpt::maps::CPointsMap::Ptr toMrptPointsMap(const glim_core::XYZIPointVector & points);
 
 }  // namespace mola
